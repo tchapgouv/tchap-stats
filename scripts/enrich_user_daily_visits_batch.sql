@@ -17,26 +17,60 @@ BEGIN
         WITH batch AS (
             SELECT ctid
             FROM user_daily_visits
-            WHERE platform IS NULL  -- Ne sélectionne que les lignes qui ne sont pas encore mises à jour
+            WHERE platform IS NULL -- Ne sélectionne que les lignes qui ne sont pas encore mises à jour
             LIMIT batch_size
         )
         UPDATE user_daily_visits
         SET platform = CASE
-                WHEN user_agent LIKE 'Mozilla%' THEN 'Web'
-                WHEN user_agent LIKE 'Tchap%Android%' THEN 'Mobile'
+                -- Tchap X iOS (le plus spécifique d'abord)
+                WHEN user_agent LIKE 'TchapX-Production%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Tchap X%iOS%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Tchap/__.%iOS%' THEN 'Mobile'
+                -- Tchap iOS classique
                 WHEN user_agent LIKE 'RiotNSE/2%iOS%' THEN 'Mobile'
                 WHEN user_agent LIKE 'RiotSharedExtension/2%iOS%' THEN 'Mobile'
                 WHEN user_agent LIKE 'Tchap%iOS%' THEN 'Mobile'
-                WHEN user_agent LIKE 'Riot%iOS' THEN 'Mobile'
-                WHEN user_agent LIKE 'Riot%Android' THEN 'Mobile'
-                WHEN user_agent LIKE 'Element%Android' THEN 'Mobile'
-                WHEN user_agent LIKE 'Element%iOS' THEN 'Mobile'
+                WHEN user_agent LIKE 'Riot%iOS%' THEN 'Mobile'
+                -- Element X (iOS, Android, puis Desktop Mac)
+                WHEN user_agent LIKE 'Element X%iOS%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Element X%Android%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Element X%macOS%' OR user_agent LIKE 'Element X%Mac%' THEN 'Desktop'
+                WHEN user_agent LIKE '%Element X%' THEN 'Mobile'
+                -- Element Classic
+                WHEN user_agent LIKE '%Element Classic%iOS%' THEN 'Mobile'
+                WHEN user_agent LIKE '%Element Classic%Android%' THEN 'Mobile'
+                WHEN user_agent LIKE '%Element Classic%' THEN 'Mobile'
+                -- Element Pro
+                WHEN user_agent LIKE 'Element Pro%' THEN 'Mobile'
+                -- Autres clients Element mobile
+                WHEN user_agent LIKE 'Sable%Android%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Sable%iOS%' THEN 'Mobile'
+                -- Tchap Android (toutes variantes : X, NEO, beta, classique)
+                WHEN user_agent LIKE 'Tchap X%Android%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Tchap/__.%Android%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Tchap beta%Android%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Tchap%NEO%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Tchap%Android%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Riot%Android%' THEN 'Mobile'
+                -- Element générique mobile
+                WHEN user_agent LIKE 'Element%Android%' THEN 'Mobile'
+                WHEN user_agent LIKE 'Element%iOS%' THEN 'Mobile'
+                -- Desktop Tchap
                 WHEN user_agent LIKE 'tchap-windows%' THEN 'Desktop'
                 WHEN user_agent LIKE 'tchap-macos%' THEN 'Desktop'
                 WHEN user_agent LIKE 'tchap-linux%' THEN 'Desktop'
+                WHEN user_agent LIKE 'Tchap/%macOS%' OR user_agent LIKE 'Tchap/%Mac%' THEN 'Desktop'
+                WHEN user_agent LIKE 'Tchap%macOS%' THEN 'Desktop'
+                -- Sable desktop
+                WHEN user_agent LIKE 'Sable%Linux%' THEN 'Desktop'
+                -- Web
+                WHEN user_agent LIKE 'Mozilla%' THEN 'Web'
+                -- TODO : clear matrix-media-repo from user_daily_visits, it hides real user UA 
+                WHEN user_agent LIKE 'matrix-media-repo' THEN 'matrix-media-repo'
                 ELSE 'Autre'
             END,
             device_type = CASE
+                -- Navigateurs (du plus spécifique au plus générique)
                 WHEN user_agent LIKE 'Mozilla%Windows%Firefox%' THEN 'Firefox Windows'
                 WHEN user_agent LIKE 'Mozilla%Windows%Chrome%' THEN 'Chrome Windows'
                 WHEN user_agent LIKE 'Mozilla%Windows%Trident%' THEN 'Internet Explorer Windows'
@@ -50,22 +84,39 @@ BEGIN
                 WHEN user_agent LIKE 'Mozilla%CrOS%Chrome%' THEN 'Chrome OS'
                 WHEN user_agent LIKE 'Mozilla%Mobile%' THEN 'Navigateur Mobile'
                 WHEN user_agent LIKE 'Mozilla%' THEN 'Autre Navigateur'
+                -- Tchap X iOS
+                WHEN user_agent LIKE 'TchapX-Production%' THEN 'Tchap iOS X'
                 WHEN user_agent LIKE 'Tchap X%iOS%' THEN 'Tchap iOS X'
                 WHEN user_agent LIKE 'Tchap/__.%iOS%' THEN 'Tchap iOS X'
+                -- Tchap iOS classique
                 WHEN user_agent LIKE 'RiotNSE/2%iOS%' THEN 'Tchap iOS'
                 WHEN user_agent LIKE 'RiotSharedExtension/2%iOS%' THEN 'Tchap iOS'
                 WHEN user_agent LIKE 'Tchap%iOS%' THEN 'Tchap iOS'
+                -- Tchap Android X / NEO
                 WHEN user_agent LIKE 'Tchap/__.%NEO%' THEN 'Tchap Android X NEO'
                 WHEN user_agent LIKE 'Tchap%NEO%' THEN 'Tchap Android NEO'
                 WHEN user_agent LIKE 'Tchap X%Android%' THEN 'Tchap Android X'
                 WHEN user_agent LIKE 'Tchap/__.%Android%' THEN 'Tchap Android X'
                 WHEN user_agent LIKE 'Tchap beta%Android%' THEN 'Tchap Android X'
                 WHEN user_agent LIKE 'Tchap%Android%' THEN 'Tchap Android'
+                -- Element / Riot
+                WHEN user_agent LIKE 'Element X%iOS%' THEN 'Element iOS X'
+                WHEN user_agent LIKE 'Element X%Android%' THEN 'Element Android X'
+                WHEN user_agent LIKE 'Element X%macOS%' OR user_agent LIKE 'Element X%Mac%' THEN 'Element Mac X'
+                WHEN user_agent LIKE 'Element Pro%' THEN 'Element Pro'
+                WHEN user_agent LIKE '%Element Classic%iOS%' THEN 'Element iOS Classic'
+                WHEN user_agent LIKE '%Element Classic%Android%' THEN 'Element Android Classic'
+                WHEN user_agent LIKE 'SchildiChat%' THEN 'SchildiChat'
+                WHEN user_agent LIKE 'Sable%' THEN 'Sable'
                 WHEN user_agent LIKE 'Riot%' THEN 'Element'
                 WHEN user_agent LIKE 'Element%' THEN 'Element'
+                -- Desktop Tchap
                 WHEN user_agent LIKE 'tchap-windows%' THEN 'Tchap Windows'
                 WHEN user_agent LIKE 'tchap-macos%' THEN 'Tchap MacOS'
                 WHEN user_agent LIKE 'tchap-linux%' THEN 'Tchap Linux'
+                WHEN user_agent LIKE 'Tchap/%macOS%' OR user_agent LIKE 'Tchap/%Mac%' THEN 'Tchap MacOS'
+                -- TODO : clear matrix-media-repo from user_daily_visits, it hides real user UA 
+                WHEN user_agent LIKE 'matrix-media-repo' THEN 'matrix-media-repo'
                 ELSE 'Autre'
             END
         WHERE ctid IN (SELECT ctid FROM batch);
