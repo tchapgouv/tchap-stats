@@ -14,11 +14,10 @@ CREATE TEMPORARY TABLE sso_mas_aggregate_temp (
 
 -- CSV file has fields in this order : total_users,domain,instance,with_password_only,with_password_and_sso,with_sso_only,with_proconnect,with_moncompte
 -- If it changes, change this line or it will break.
-\copy sso_aggregate_temp(total_users,domain,instance,with_password_only,with_password_and_sso,with_sso_only,with_proconnect,with_moncompte) FROM '/app/sso_mas.csv' DELIMITER ',' CSV HEADER;
+\copy sso_mas_aggregate_temp(total_users,domain,instance,with_password_only,with_password_and_sso,with_sso_only,with_proconnect,with_moncompte) FROM '/app/sso_mas.csv' DELIMITER ',' CSV HEADER;
 
 
--- current date is added automaticaly by table definition
-INSERT INTO sso_mas_aggregate
-SELECT *
-FROM sso_aggregate_temp
+INSERT INTO sso_mas_aggregate (total_users, domain, instance, with_password_only, with_password_and_sso, with_sso_only, with_proconnect, with_moncompte, added_date)
+SELECT total_users, domain, instance, with_password_only, with_password_and_sso, with_sso_only, with_proconnect, with_moncompte, current_date
+FROM sso_mas_aggregate_temp
 ON CONFLICT DO NOTHING;

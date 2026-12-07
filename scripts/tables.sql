@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS sso_mas_aggregate (
 );
 
 /* create a unique index to avoid duplicates when importing data */
-CREATE INDEX IF NOT EXISTS unique_sso_mas_aggregate_domain_idx ON sso_mas_aggregate (added_date, domain, instance);
+CREATE UNIQUE INDEX IF NOT EXISTS unique_sso_mas_aggregate_domain_idx ON sso_mas_aggregate (added_date, domain, instance);
 CREATE INDEX IF NOT EXISTS sso_mas_aggregate_domain_idx ON sso_mas_aggregate (domain);
 CREATE INDEX IF NOT EXISTS sso_mas_aggregate_instance_idx ON sso_mas_aggregate (instance);
 CREATE INDEX IF NOT EXISTS sso_mas_aggregate_added_date_idx ON sso_mas_aggregate (added_date);
