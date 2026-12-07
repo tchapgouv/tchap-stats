@@ -101,7 +101,7 @@ sso_pipeline() {
 sso_mas_pipeline() {
     echo "======== STARTING sso_mas PIPELINE AT $(date) ========"
     echo "Fetch S3 sso_mas $extract_date"
-    time ./fetch_from_s3.sh sso_mas $extract_date
+    time ./fetch_from_s3.sh mas_sso $extract_date
     echo "Insert SSO (from MAS) Data"
     time psql -d $DATABASE_URL -f scripts/insert_sso_mas_data.sql
     echo "======== FINISHED sso_mas PIPELINE AT $(date) ========"

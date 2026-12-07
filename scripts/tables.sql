@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS sso_mas_aggregate (
   with_sso_only INTEGER NOT NULL,
   with_proconnect INTEGER NOT NULL,
   with_moncompte INTEGER NOT NULL,
-  added_date DATE NOT NULL DEFAULT current_date   -- new column to store added date
+  added_date DATE NOT NULL
 );
 
 /* create a unique index to avoid duplicates when importing data */
