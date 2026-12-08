@@ -88,6 +88,7 @@ account_data_pipeline() {
     echo "======== FINISHED account_data PIPELINE AT $(date) ========"
 }
 
+## deprecated
 sso_pipeline() {
     echo "======== STARTING sso PIPELINE AT $(date) ========"
     echo "Fetch S3 sso $extract_date"
@@ -95,6 +96,15 @@ sso_pipeline() {
     echo "Insert SSO Data"
     time psql -d $DATABASE_URL -f scripts/insert_sso_data.sql
     echo "======== FINISHED sso PIPELINE AT $(date) ========"
+}
+
+sso_mas_pipeline() {
+    echo "======== STARTING sso_mas PIPELINE AT $(date) ========"
+    echo "Fetch S3 sso_mas $extract_date"
+    time ./fetch_from_s3.sh mas_sso $extract_date
+    echo "Insert SSO (from MAS) Data"
+    time psql -d $DATABASE_URL -f scripts/insert_sso_mas_data.sql
+    echo "======== FINISHED sso_mas PIPELINE AT $(date) ========"
 }
 
 crisp_pipeline() {
@@ -123,7 +133,8 @@ execute_pipeline "subscriptions"
 execute_pipeline "events"
 #execute_pipeline "pushers" deactivate pushers because it takes 40Go and it is not really used
 execute_pipeline "account_data"
-execute_pipeline "sso"
+#execute_pipeline "sso"
+execute_pipeline "sso_mas"
 execute_pipeline "crisp"
 
 echo "======== JOB COMPLETED AT $(date) ========"
